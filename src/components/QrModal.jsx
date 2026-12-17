@@ -1,9 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Download, Share2, Copy } from 'lucide-react';
+import { X, Download, QrCode, Copy } from 'lucide-react';
 import QRCode from 'qrcode';
 
 export const QrModal = ({ profile, isOpen, onClose, onShowToast }) => {
   const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen && canvasRef.current) {
@@ -12,11 +22,11 @@ export const QrModal = ({ profile, isOpen, onClose, onShowToast }) => {
         canvasRef.current,
         shareUrl,
         {
-          width: 220,
+          width: 210,
           margin: 2,
           color: {
-            dark: '#111827',
-            light: '#FFFFFF'
+            dark: '#09090b',
+            light: '#ffffff'
           }
         },
         (error) => {
@@ -35,95 +45,65 @@ export const QrModal = ({ profile, isOpen, onClose, onShowToast }) => {
     link.download = `${profile.name.toLowerCase().replace(/\s+/g, '_')}_qrcode.png`;
     link.href = url;
     link.click();
-    if (onShowToast) onShowToast('QR Code image downloaded!');
+    if (onShowToast) onShowToast('QR Code image downloaded');
   };
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    if (onShowToast) onShowToast('Profile link copied to clipboard!');
+    if (onShowToast) onShowToast('Profile link copied to clipboard');
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Profile QR Code">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose}>
-          <X size={20} />
+        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+          <X size={18} />
         </button>
 
-        <div style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: '50%',
-          background: '#ffffffff',
-          color: '#000000ff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '16px'
-        }}>
-          <Share2 size={24} />
+        <div
+          style={{
+            width: '48px',
+            height: '48px',
+            borderRadius: '14px',
+            background: 'rgba(255, 49, 49, 0.14)',
+            border: '1px solid rgba(255, 49, 49, 0.32)',
+            color: '#ff6b6b',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '14px'
+          }}
+        >
+          <QrCode size={22} />
         </div>
 
-        <h3 style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-heading)', color: '#FFF' }}>
+        <h3 style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-heading)', color: '#fff' }}>
           Scan to Connect
         </h3>
-        <p style={{ fontSize: '13px', color: '#9CA3AF', marginTop: '4px', marginBottom: '20px' }}>
-          Point camera at QR code to open {profile.name}'s digital card
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', marginBottom: '20px' }}>
+          Point a camera at the QR code to open {profile.name}&apos;s profile
         </p>
 
-        {/* Canvas for QR code */}
-        <div style={{
-          background: '#FFF',
-          padding: '16px',
-          borderRadius: '20px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)'
-        }}>
-          <canvas ref={canvasRef}></canvas>
+        <div
+          style={{
+            background: '#ffffff',
+            padding: '14px',
+            borderRadius: '20px',
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45)'
+          }}
+        >
+          <canvas ref={canvasRef} style={{ display: 'block' }} />
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', marginTop: '24px', width: '100%' }}>
-          <button
-            onClick={handleCopyLink}
-            style={{
-              flex: 1,
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#FFF',
-              padding: '12px',
-              borderRadius: '16px',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px'
-            }}
-          >
-            <Copy size={16} />
-            Copy Link
+        <div style={{ display: 'flex', gap: '10px', marginTop: '22px', width: '100%' }}>
+          <button type="button" onClick={handleCopyLink} className="modal-btn modal-btn-secondary">
+            <Copy size={15} />
+            <span>Copy Link</span>
           </button>
 
-          <button
-            onClick={handleDownloadQr}
-            style={{
-              flex: 1,
-              background: '#ffffff',
-              border: 'none',
-              color: '#000000ff',
-              padding: '12px',
-              borderRadius: '16px',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px'
-            }}
-          >
-            <Download size={16} />
-            Save PNG
+          <button type="button" onClick={handleDownloadQr} className="modal-btn modal-btn-primary">
+            <Download size={15} />
+            <span>Save PNG</span>
           </button>
         </div>
       </div>

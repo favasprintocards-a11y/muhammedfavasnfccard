@@ -41,7 +41,7 @@ export const INITIAL_PROFILE = {
       id: "linkedin",
       name: "LinkedIn",
       handle: "ahmedgamal-pd",
-      url: "https://linkedin.com",
+      url: "https://www.linkedin.com/in/muhammed-favas098/",
       color: "#0A66C2",
       bgColor: "#E6F0FA",
       icon: "linkedin",

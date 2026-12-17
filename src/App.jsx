@@ -1,44 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { INITIAL_PROFILE } from './data/initialProfile';
 import { ProfileCard } from './components/ProfileCard';
 import { QrModal } from './components/QrModal';
 import { CheckCircle } from 'lucide-react';
 
 export default function App() {
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
-
-  useEffect(() => {
-    setProfile(INITIAL_PROFILE);
-  }, [INITIAL_PROFILE]);
+  const [profile] = useState(INITIAL_PROFILE);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const toastTimerRef = useRef(null);
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
-    }, 3000);
+    }, 2800);
   };
 
   return (
-    <div className="app-container" style={{ flexDirection: 'column' }}>
-      {/* Dynamic Animated Ambient Mesh Orbs */}
-      <div className="ambient-orb orb-1"></div>
-      <div className="ambient-orb orb-2"></div>
-      <div className="ambient-orb orb-3"></div>
-
-      {/* Full Page Profile Display */}
-      <main style={{
-        width: '100%',
-        maxWidth: '580px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        position: 'relative',
-        zIndex: 10,
-        margin: '0 auto',
-        flex: 1
-      }}>
+    <div className="app-container">
+      {/* Main Digital Profile Card */}
+      <main className="app-main">
         <ProfileCard
           profile={profile}
           onShowToast={showToast}
@@ -47,27 +32,18 @@ export default function App() {
       </main>
 
       {/* Developer Credits Footer */}
-      <footer className="dev-footer" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0px', width: '100%', textAlign: 'center' }}>
-          <span className="dev-by-text" style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.2px', textAlign: 'center' }}>
-            Developed by
-          </span>
+      <footer className="dev-footer">
+        <div className="dev-footer-inner">
+          <span className="dev-by-text">Developed by</span>
           <img
             src="/printo-logo.png"
             alt="Printo Cards And Technologies"
-            style={{
-              height: '130px',
-              width: 'auto',
-              maxWidth: '95%',
-              objectFit: 'contain',
-              display: 'block',
-              margin: '-18px auto 0'
-            }}
+            className="dev-logo"
           />
         </div>
       </footer>
 
-      {/* Modern QR Code Modal */}
+      {/* QR Code Modal */}
       <QrModal
         profile={profile}
         isOpen={isQrOpen}
@@ -75,10 +51,10 @@ export default function App() {
         onShowToast={showToast}
       />
 
-      {/* Toast Notification Alert */}
+      {/* Toast Notification */}
       {toastMessage && (
-        <div className="toast-notification">
-          <CheckCircle size={18} color="#00F0FF" />
+        <div className="toast-notification" role="status" aria-live="polite">
+          <CheckCircle size={17} color="#4ade80" />
           <span>{toastMessage}</span>
         </div>
       )}
